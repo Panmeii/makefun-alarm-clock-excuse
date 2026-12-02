@@ -33,6 +33,23 @@ function main(): void {
   if (/\s{2,}/.test(EXCUSE)) fail("excuse contains consecutive whitespace");
   if (!/\S/.test(EXCUSE)) fail("excuse is whitespace only");
 
+  // --- Stage 1b: the line must BE the clock's own excuse, not a description ---
+  // First person: the clock speaks as "I" from the very first word.
+  if (!EXCUSE.startsWith("I ")) {
+    fail('excuse must be spoken first-person by the clock (start with "I")');
+  }
+  // Concrete time/snooze detail: the excuse anchors itself to a real moment.
+  if (!/\d/.test(EXCUSE)) {
+    fail("excuse must mention a concrete time (a digit, e.g. the hour it rang)");
+  }
+  if (!/snooz/i.test(EXCUSE) && !/\bring\b|\balarm\b/i.test(EXCUSE)) {
+    fail("excuse must reference the ringing or the snooze");
+  }
+  // No meta-description or explanation outside the excuse itself.
+  if (/deskripsi|description|explanation|penjelasan/i.test(EXCUSE)) {
+    fail("excuse must not contain a description or explanation of itself");
+  }
+
   // --- Stage 2: write the file ---
   mkdirSync(outDir, { recursive: true });
   writeFileSync(outFile, EXCUSE, "utf8");
